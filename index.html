@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fábrica de Prompts para Emprendedores</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2327;--mute:#5d6870;--line:#d9d6cd;--acc:#a8204f;--on:#fff;--sel:#f6dfe7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161a1d;--card:#20262a;--ink:#eceff1;--mute:#9fadb6;--line:#37424a;--acc:#f08ab4;--on:#2a0a18;--sel:#4a2536}}
+:root[data-theme="dark"]{--bg:#161a1d;--card:#20262a;--ink:#eceff1;--mute:#9fadb6;--line:#37424a;--acc:#f08ab4;--on:#2a0a18;--sel:#4a2536}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:1.9rem;font-weight:800;margin:0 0 6px;letter-spacing:-.02em;line-height:1.15}
+h2{font-size:1.1rem;font-weight:800;margin:0 0 8px}
+.lead,.note{color:var(--mute)}
+.lead{margin:0 0 18px}
+.note{font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+details.card>summary{font-weight:800;cursor:pointer}
+label.t{display:block;font-weight:600;margin:12px 0 4px}
+label.t small{color:var(--mute);font-weight:400;margin-left:6px}
+input[type=text],select,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:70px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.chips input:checked+span{background:var(--sel);border-color:var(--acc);font-weight:600}
+.chips input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+button,a.btn{font:inherit;font-weight:600;border-radius:10px;padding:12px 18px;border:1px solid var(--acc);cursor:pointer;background:transparent;color:var(--ink);text-decoration:none;display:inline-block;text-align:center}
+.main{background:var(--acc);color:var(--on);width:100%;margin-top:14px}
+.tool{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.tool b{display:block;font-size:1.05rem}
+.tool span{color:var(--mute);font-size:.92rem;font-weight:400}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:.9rem;max-height:340px;overflow:auto;margin:8px 0 12px}
+ol{padding-left:20px;margin:8px 0}
+.err{color:var(--acc);font-weight:600;margin-top:10px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<div id="home">
+  <h1>Fábrica de prompts para tu emprendimiento</h1>
+  <p class="lead">Elegí qué necesitás, respondé con toques y te armamos el pedido perfecto para que lo copies y lo pegues en una IA gratuita.</p>
+  <details class="card" id="perfilBox" open>
+    <summary>Tu emprendimiento (se completa una sola vez)</summary>
+    <div id="perfilForm"></div>
+    <p class="note">Se guarda en tu celular. No te pedimos nombre ni mail.</p>
+  </details>
+  <h2>¿Qué querés crear hoy?</h2>
+  <div id="lista"></div>
+</div>
+
+<div id="vista" class="hide">
+  <button id="volver">Volver</button>
+  <h1 id="vTitulo" style="margin-top:14px"></h1>
+  <div id="vForm"></div>
+  <p class="err hide" id="err"></p>
+  <button class="main" id="armar">Armar mi prompt</button>
+  <section class="card hide" id="res" style="margin-top:16px">
+    <h2>Tu prompt está listo</h2>
+    <ol>
+      <li>Tocá <b>Copiar prompt</b>.</li>
+      <li>Abrí <b id="iaN"></b> con el botón de abajo.</li>
+      <li>Pegá el prompt y mandalo.</li>
+    </ol>
+    <p class="note" id="nota"></p>
+    <pre id="out"></pre>
+    <button class="main" id="copiar" style="margin-top:0">Copiar prompt</button>
+    <p style="margin:12px 0 4px"><a class="btn" id="abrir" target="_blank" rel="noopener">Abrir la IA</a></p>
+    <p class="note" id="porque"></p>
+    <p class="note">Los planes gratis de cada IA tienen límites que cambian con el tiempo. Si una no te deja seguir, probá con otra: el mismo prompt funciona en todas.</p>
+  </section>
+</div>
+</main>
+
+<script>
+const RUBROS=["Comida y pastelería","Ropa, accesorios y calzado","Belleza y estética","Oficios y servicios","Diseño, tecnología y contenido digital","Agro y productos regionales","Arte, música y eventos","Deporte y bienestar","Comercio / almacén","Otro"];
+const TONOS=["Cercano y familiar","Profesional","Divertido","Premium"];
+const PERFIL=[
+ {id:"nombre",l:"Nombre del emprendimiento",h:"si no tiene, inventale uno",t:"text"},
+ {id:"rubro",l:"Rubro",t:"select",o:RUBROS,req:1},
+ {id:"vende",l:"¿Qué vendés?",h:"productos o servicios",t:"text",req:1},
+ {id:"distinto",l:"¿Qué te hace distinto?",h:"opcional",t:"area"},
+ {id:"ciudad",l:"Ciudad",t:"text"},
+ {id:"tono",l:"Tono para hablarle a tus clientes",t:"choice",o:TONOS}
+];
+const REGLAS="Escribí en español rioplatense (Argentina), simple y directo, sin vueltas ni frases armadas. Si te falta un dato, hacé una suposición razonable y marcala entre [corchetes] para que yo la corrija. No inventes precios, datos ni promesas que yo no te di. Entregame el resultado listo para usar, sin explicaciones largas antes ni después.";
+const CLAUDE={n:"Claude",u:"https://claude.ai",w:"Escribe muy bien en español y sigue instrucciones largas con precisión."};
+const GEMINI={n:"Gemini",u:"https://gemini.google.com",w:"Puede crear y editar imágenes, y entiende fotos que le adjuntes."};
+
+const TOOLS=[
+{id:"posteo",n:"Posteo para redes",d:"3 textos listos para Instagram, TikTok o Estado de WhatsApp.",r:CLAUDE,
+ f:[{id:"red",l:"¿Dónde lo vas a publicar?",t:"choice",o:["Instagram","TikTok","Estado de WhatsApp"],req:1},
+    {id:"obj",l:"¿Qué querés lograr?",t:"choice",o:["Vender un producto","Mostrar cómo trabajo","Contar mi historia","Avisar una novedad"],req:1},
+    {id:"det",l:"¿Sobre qué es el posteo?",h:"ej. torta de cumpleaños de dulce de leche",t:"text",req:1}],
+ p:(c,f)=>`Actuá como un community manager con experiencia en emprendimientos chicos de Argentina.\n\nMI EMPRENDIMIENTO\n${c}\n\nPEDIDO\nNecesito 3 textos para ${f.red}. Objetivo: ${f.obj}. Tema: ${f.det}.\nPara cada texto dame: 1) un gancho en la primera línea que frene el scroll, 2) el cuerpo, corto y concreto, 3) una llamada a la acción clara (por ejemplo, escribirme por WhatsApp), 4) ${f.red==="Estado de WhatsApp"?"sin hashtags":"8 hashtags relevantes, algunos locales"}, 5) una idea de foto o video simple que pueda hacer con el celular.\nLos 3 textos tienen que ser bien distintos entre sí: uno emotivo, uno práctico y uno con humor o curiosidad.\n\nREGLAS\n${REGLAS}`},
+{id:"wsp",n:"Respuestas para WhatsApp",d:"Respuestas rápidas para lo que siempre te preguntan.",r:CLAUDE,
+ f:[{id:"preg",l:"¿Qué te preguntan siempre?",h:"una por renglón: precio, envíos, formas de pago…",t:"area",req:1}],
+ p:(c,f)=>`Actuá como un asesor de atención al cliente por WhatsApp para emprendimientos chicos de Argentina.\n\nMI EMPRENDIMIENTO\n${c}\n\nPEDIDO\nArmame respuestas listas para copiar y pegar a las preguntas que más me hacen:\n${f.preg}\nAgregá también las 5 preguntas más comunes de mi rubro que yo no nombré, y una respuesta para cuando alguien dice “está caro”.\nCada respuesta: máximo 4 renglones, amable, con el tono de mi marca, y que termine invitando a dar el siguiente paso (reservar, pagar o elegir). Dejá entre [corchetes] los datos que yo tengo que completar (precios, horarios, zonas).\n\nREGLAS\n${REGLAS}`},
+{id:"ficha",n:"Ficha e historia de tu producto",d:"Descripción para vender online y la historia que le da valor.",r:CLAUDE,
+ f:[{id:"prod",l:"¿Qué producto?",t:"text",req:1},
+    {id:"det",l:"Materiales, tamaños, cómo se hace",h:"todo lo que sepas",t:"area"},
+    {id:"donde",l:"¿Dónde lo vendés?",t:"choice",o:["Mercado Libre","Tienda online","Instagram"],req:1}],
+ p:(c,f)=>`Actuá como un redactor especializado en publicaciones de venta online.\n\nMI EMPRENDIMIENTO\n${c}\n\nPEDIDO\nProducto: ${f.prod}. Detalles: ${f.det||"[completar]"}. Lo voy a publicar en ${f.donde}.\nDame: 1) un título de hasta 60 caracteres con las palabras que la gente busca, 2) una descripción persuasiva de 80 a 120 palabras, 3) una lista de 6 características o beneficios, 4) la historia del producto en 100 palabras, humana y con emoción, que explique por qué vale lo que cuesta, 5) 8 palabras clave para que me encuentren.\n\nREGLAS\n${REGLAS}`},
+{id:"promos",n:"Ideas de promociones",d:"4 promos concretas, de la más fácil a la más elaborada.",r:CLAUDE,
+ f:[{id:"meta",l:"¿Qué querés lograr?",t:"choice",o:["Vender más","Conseguir clientes nuevos","Que vuelvan los que ya compraron"],req:1},
+    {id:"plata",l:"¿Cuánto podés invertir?",t:"choice",o:["Nada","Poco","Algo más"],req:1}],
+ p:(c,f)=>`Actuá como un consultor de marketing para emprendimientos que recién empiezan.\n\nMI EMPRENDIMIENTO\n${c}\n\nPEDIDO\nMi objetivo es: ${f.meta}. Inversión disponible: ${f.plata}.\nDame 4 promociones concretas, ordenadas de la más fácil a la más elaborada. De cada una: nombre, cómo funciona, cuánto me costaría, el mensaje para anunciarla en una frase, y cómo medir si funcionó. Que sean posibles de hacer con un celular y sin equipo.\n\nREGLAS\n${REGLAS}`},
+{id:"modelo",n:"Tu modelo de negocio",d:"Tu idea ordenada en un lienzo, con los próximos pasos.",r:CLAUDE,
+ f:[{id:"cli",l:"¿Para quién es?",h:"tu cliente ideal",t:"text",req:1},
+    {id:"etapa",l:"¿En qué etapa estás?",t:"choice",o:["Es solo una idea","Vendo de vez en cuando","Vendo seguido"],req:1}],
+ p:(c,f)=>`Actuá como un mentor de emprendedores.\n\nMI EMPRENDIMIENTO\n${c}\n\nPEDIDO\nMi cliente ideal: ${f.cli}. Etapa: ${f.etapa}.\nArmame mi modelo de negocio en formato lienzo, con estos 9 bloques, cada uno en 2 o 3 renglones: segmento de clientes, propuesta de valor, canales, relación con clientes, fuentes de ingreso, recursos clave, actividades clave, socios clave y estructura de costos. Después sumá: los 3 mayores riesgos de mi idea y los 5 próximos pasos concretos para este mes, ordenados por prioridad.\n\nREGLAS\n${REGLAS}`},
+{id:"foto",n:"Mejorá la foto de tu producto",d:"Sacale una foto y la IA le pone un fondo profesional.",r:GEMINI,
+ nota:"Importante: adjuntá tu foto en el mismo mensaje donde pegás el prompt.",
+ f:[{id:"prod",l:"¿Qué producto sale en la foto?",t:"text",req:1},
+    {id:"fondo",l:"¿Qué fondo querés?",t:"choice",o:["Blanco liso","Mesa de madera","Ambiente cálido y casero","Color de mi marca"],req:1},
+    {id:"uso",l:"¿Para qué la usás?",t:"choice",o:["Instagram","Tienda online","Mercado Libre"],req:1}],
+ p:(c,f)=>`Te adjunto una foto de mi producto: ${f.prod}. Editala como si la hubiera sacado un fotógrafo profesional.\n\nCONTEXTO\n${c}\n\nQUÉ HACER\n- Reemplazá el fondo por: ${f.fondo}.\n- Luz suave y natural, sombras delicadas debajo del producto.\n- NO cambies el producto: mismo color, forma, tamaño, texturas y detalles. No agregues ni quites partes.\n- Encuadre pensado para ${f.uso}${f.uso==="Instagram"?" (formato vertical 4:5)":" (formato cuadrado 1:1)"}, con el producto centrado y espacio alrededor.\n- Sin textos, marcas de agua ni objetos extra.\nSi algo de la foto original no permite hacerlo bien, decime qué foto nueva me conviene sacar.`},
+{id:"logo",n:"Logo para tu marca",d:"Una primera idea de logo para tu emprendimiento.",r:GEMINI,
+ nota:"Las IA a veces se equivocan con las letras. Revisá que el nombre esté bien escrito; si no, retocalo gratis en Canva.",
+ f:[{id:"estilo",l:"¿Qué estilo?",t:"choice",o:["Simple y moderno","Artesanal","Divertido","Elegante"],req:1},
+    {id:"col",l:"¿Qué colores?",h:"ej. verde y blanco",t:"text",req:1},
+    {id:"sim",l:"¿Algún dibujo o símbolo?",h:"opcional, ej. una cuchara o una montaña",t:"text"}],
+ p:(c,f)=>`Creá una imagen de un logo para mi emprendimiento.\n\nCONTEXTO\n${c}\n\nPEDIDO\nEstilo: ${f.estilo}. Colores: ${f.col}. ${f.sim?"Símbolo o dibujo: "+f.sim+". ":""}Si hay nombre de emprendimiento, el logo lleva exactamente ese texto, bien escrito y legible.\nDiseño plano y simple (que se vea bien chiquito en una foto de perfil), fondo blanco liso, sin degradados ni sombras, bien centrado. Generá 3 variantes distintas.`},
+{id:"planilla",n:"Planilla de gastos e ingresos",d:"Una planilla de administración lista para pegar en Google Sheets.",r:CLAUDE,
+ nota:"Cuando te conteste, abrí Google Sheets (gratis) y seguí los pasos que te dé la IA.",
+ f:[{id:"tipo",l:"¿Qué planilla necesitás?",t:"choice",o:["Gastos e ingresos del mes","Control de stock","Costos y precio de venta","Todo junto"],req:1},
+    {id:"niv",l:"¿Cuánto sabés de planillas?",t:"choice",o:["Nada","Lo básico"],req:1}],
+ p:(c,f)=>`Actuá como un asistente administrativo para emprendedores que nunca armaron una planilla.\n\nMI EMPRENDIMIENTO\n${c}\n\nPEDIDO\nNecesito: ${f.tipo}. Mi nivel con planillas: ${f.niv}.\nDame: 1) las pestañas y las columnas exactas, 2) 3 filas de ejemplo adaptadas a mi rubro, 3) las fórmulas en español para Google Sheets (SUMA, SI, BUSCARV, etc.), escritas para copiar y pegar, indicando en qué celda va cada una, 4) los pasos para armarla en Google Sheets, explicados para alguien sin experiencia, 5) un resumen mensual simple que me diga si gané o perdí plata y cuánto.\n\nREGLAS\n${REGLAS}`}
+];
+
+const $=id=>document.getElementById(id);
+const KEY="fabrica-prompts-perfil-v1";
+
+function campo(f,pre){
+  const n=pre+f.id, h=f.h?`<small>${f.h}</small>`:"";
+  const lab=`<label class="t" for="${n}">${f.l}${h}</label>`;
+  if(f.t==="text") return `${lab}<input type="text" id="${n}" name="${n}">`;
+  if(f.t==="area") return `${lab}<textarea id="${n}" name="${n}"></textarea>`;
+  if(f.t==="select") return `${lab}<select id="${n}" name="${n}"><option value="">Elegí una opción</option>${f.o.map(o=>`<option>${o}</option>`).join("")}</select>`;
+  return `<label class="t">${f.l}${h}</label><div class="chips">${f.o.map(o=>`<label><input type="radio" name="${n}" value="${o}"><span>${o}</span></label>`).join("")}</div>`;
+}
+function val(n){
+  const els=document.getElementsByName(n);
+  if(!els.length) return "";
+  if(els[0].type==="radio"){const c=[...els].find(e=>e.checked);return c?c.value:"";}
+  return els[0].value.trim();
+}
+function setVal(n,v){
+  document.getElementsByName(n).forEach(e=>{ if(e.type==="radio") e.checked=(e.value===v); else e.value=v||""; });
+}
+function leer(campos,pre){const o={};campos.forEach(f=>o[f.id]=val(pre+f.id));return o;}
+
+$("perfilForm").innerHTML=PERFIL.map(f=>campo(f,"p_")).join("");
+$("lista").innerHTML=TOOLS.map(t=>`<button class="tool" data-t="${t.id}"><b>${t.n}</b><span>${t.d}</span></button>`).join("");
+
+try{
+  const g=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(g){PERFIL.forEach(f=>setVal("p_"+f.id,g[f.id]));if(g.vende&&g.rubro)$("perfilBox").open=false;}
+}catch(_){}
+$("perfilForm").addEventListener("input",()=>{try{localStorage.setItem(KEY,JSON.stringify(leer(PERFIL,"p_")));}catch(_){}});
+$("perfilForm").addEventListener("change",()=>{try{localStorage.setItem(KEY,JSON.stringify(leer(PERFIL,"p_")));}catch(_){}});
+
+let actual=null;
+function contexto(p){
+  return `Mi emprendimiento se llama ${p.nombre||"[todavía sin nombre]"}. Rubro: ${p.rubro}. Vendo: ${p.vende}. ${p.distinto?"Lo que me hace distinto: "+p.distinto+". ":""}${p.ciudad?"Estoy en "+p.ciudad+". ":""}Tono para hablarle a mis clientes: ${p.tono||"cercano"}.`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-t]");
+  if(!b) return;
+  const p=leer(PERFIL,"p_");
+  if(!p.rubro||!p.vende){
+    $("perfilBox").open=true;
+    $("perfilBox").scrollIntoView({behavior:"smooth"});
+    return alert("Primero completá tu emprendimiento: rubro y qué vendés.");
+  }
+  actual=TOOLS.find(t=>t.id===b.dataset.t);
+  $("vTitulo").textContent=actual.n;
+  $("vForm").innerHTML=actual.f.map(f=>campo(f,"f_")).join("");
+  $("res").classList.add("hide");$("err").classList.add("hide");
+  $("home").classList.add("hide");$("vista").classList.remove("hide");
+  window.scrollTo(0,0);
+});
+$("volver").addEventListener("click",()=>{$("vista").classList.add("hide");$("home").classList.remove("hide");window.scrollTo(0,0);});
+
+$("armar").addEventListener("click",()=>{
+  const f=leer(actual.f,"f_");
+  const falta=actual.f.filter(x=>x.req&&!f[x.id]).map(x=>x.l);
+  if(falta.length){$("err").textContent="Falta responder: "+falta.join(" · ");$("err").classList.remove("hide");return;}
+  $("err").classList.add("hide");
+  const txt=actual.p(contexto(leer(PERFIL,"p_")),f);
+  $("out").textContent=txt;
+  $("iaN").textContent=actual.r.n;
+  $("abrir").href=actual.r.u;$("abrir").textContent="Abrir "+actual.r.n;
+  $("porque").textContent="Por qué "+actual.r.n+": "+actual.r.w;
+  $("nota").textContent=actual.nota||"";
+  $("copiar").textContent="Copiar prompt";
+  $("res").classList.remove("hide");
+  $("res").scrollIntoView({behavior:"smooth"});
+});
+
+function copiaVieja(t){
+  const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";
+  document.body.appendChild(a);a.select();let ok=false;
+  try{ok=document.execCommand("copy");}catch(_){}
+  document.body.removeChild(a);return ok;
+}
+$("copiar").addEventListener("click",()=>{
+  const t=$("out").textContent,b=$("copiar");
+  const listo=()=>{b.textContent="¡Copiado!";};
+  const falla=()=>{ if(copiaVieja(t)) listo(); else b.textContent="No se pudo copiar: mantené apretado el texto y elegí Copiar"; };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(listo,falla); else falla();
+});
+</script>
+</body>
+</html>
